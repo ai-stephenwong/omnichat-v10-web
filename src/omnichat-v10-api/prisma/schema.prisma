@@ -1,0 +1,346 @@
+// =============================================================================
+// Prisma Schema — OmniChat v10 API
+// 13 entities per er-diagram.md
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  super_admin
+  admin
+  normal_user
+}
+
+enum PageStatus {
+  active
+  archived
+}
+
+enum ContentStatus {
+  draft
+  pending
+  approved
+  rejected
+  published
+  scheduled
+}
+
+enum LocaleCode {
+  en
+  en_hk   @map("en-hk")
+  en_sea  @map("en-sea")
+  zh_hk   @map("zh-hk")
+  zh_tw   @map("zh-tw")
+  zh_cn   @map("zh-cn")
+  ja
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum MediaVariantType {
+  thumbnail
+  medium
+  original
+  webp
+  avif
+}
+
+enum AuditAction {
+  create
+  update
+  delete
+  publish
+  unpublish
+  login
+  logout
+  approve
+  reject
+  submit
+  schedule
+  rollback
+  upload
+  settings_change
+}
+
+enum NotificationType {
+  submit
+  approve
+  reject
+  publish
+  schedule
+  stale_content
+  user_created
+}
+
+// ── Users ────────────────────────────────────────────────────────────────────
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  email             String    @unique @db.VarChar(255)
+  passwordHash      String    @map("password_hash") @db.Text
+  fullName          String    @map("full_name") @db.VarChar(255)
+  role              UserRole  @default(normal_user)
+  emailVerified     Boolean   @default(false) @map("email_verified")
+  isActive          Boolean   @default(true) @map("is_active")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz()
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  mfaSecret         String?   @map("mfa_secret") @db.Text
+  mfaEnabled        Boolean   @default(false) @map("mfa_enabled")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  // Relations
+  refreshTokens          RefreshToken[]
+  languagePermissions    UserLanguagePermission[]
+  pageGroupPermissions   UserPageGroupPermission[]
+  createdPages           Page[]            @relation("PageCreatedBy")
+  updatedPages           Page[]            @relation("PageUpdatedBy")
+  uploadedMedia          Media[]           @relation("MediaCreatedBy")
+  publishedVersions      ContentVersion[]  @relation("VersionPublishedBy")
+  submittedApprovals     ApprovalRequest[] @relation("ApprovalSubmittedBy")
+  reviewedApprovals      ApprovalRequest[] @relation("ApprovalReviewedBy")
+  auditLogs              AuditLog[]
+  notifications          Notification[]
+
+  @@map("users")
+}
+
+// ── Refresh Tokens ───────────────────────────────────────────────────────────
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @map("token_hash") @db.Text
+  expiresAt DateTime @map("expires_at") @db.Timestamptz()
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+// ── Pages ────────────────────────────────────────────────────────────────────
+
+model Page {
+  id        String     @id @default(uuid()) @db.Uuid
+  slug      String     @unique @db.VarChar(255)
+  title     String     @db.VarChar(255)
+  pageGroup String?    @map("page_group") @db.VarChar(100)
+  template  String?    @db.VarChar(100)
+  status    PageStatus @default(active)
+  isDeleted Boolean    @default(false) @map("is_deleted")
+  metaTitleDefault       String? @map("meta_title_default") @db.VarChar(60)
+  metaDescriptionDefault String? @map("meta_description_default") @db.VarChar(155)
+  createdBy String     @map("created_by") @db.Uuid
+  updatedBy String?    @map("updated_by") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz()
+
+  creator      User              @relation("PageCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updater      User?             @relation("PageUpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+  translations PageTranslation[]
+
+  @@map("pages")
+}
+
+// ── Page Translations ────────────────────────────────────────────────────────
+
+model PageTranslation {
+  id                    String        @id @default(uuid()) @db.Uuid
+  pageId                String        @map("page_id") @db.Uuid
+  locale                LocaleCode
+  metaTitle             String?       @map("meta_title") @db.VarChar(60)
+  metaDescription       String?       @map("meta_description") @db.VarChar(155)
+  ogImage               String?       @map("og_image") @db.Text
+  publishedAt           DateTime?     @map("published_at") @db.Timestamptz()
+  scheduledPublishAt    DateTime?     @map("scheduled_publish_at") @db.Timestamptz()
+  scheduledUnpublishAt  DateTime?     @map("scheduled_unpublish_at") @db.Timestamptz()
+  status                ContentStatus @default(draft)
+  version               Int           @default(0)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  page             Page              @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  sections         Section[]
+  contentVersions  ContentVersion[]
+  approvalRequests ApprovalRequest[]
+
+  @@unique([pageId, locale])
+  @@map("page_translations")
+}
+
+// ── Sections (Widgets) ───────────────────────────────────────────────────────
+
+model Section {
+  id                String   @id @default(uuid()) @db.Uuid
+  pageTranslationId String   @map("page_translation_id") @db.Uuid
+  widgetType        String   @map("widget_type") @db.VarChar(100)
+  sortOrder         Int      @map("sort_order")
+  content           Json     @default("{}")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  pageTranslation PageTranslation @relation(fields: [pageTranslationId], references: [id], onDelete: Cascade)
+
+  @@map("sections")
+}
+
+// ── Content Versions ─────────────────────────────────────────────────────────
+
+model ContentVersion {
+  id                String   @id @default(uuid()) @db.Uuid
+  pageTranslationId String   @map("page_translation_id") @db.Uuid
+  versionNumber     Int      @map("version_number")
+  contentSnapshot   Json     @map("content_snapshot")
+  publishedBy       String   @map("published_by") @db.Uuid
+  publishedAt       DateTime @default(now()) @map("published_at") @db.Timestamptz()
+
+  pageTranslation PageTranslation @relation(fields: [pageTranslationId], references: [id], onDelete: Cascade)
+  publisher       User            @relation("VersionPublishedBy", fields: [publishedBy], references: [id], onDelete: Restrict)
+
+  @@unique([pageTranslationId, versionNumber])
+  @@map("content_versions")
+}
+
+// ── Approval Requests ────────────────────────────────────────────────────────
+
+model ApprovalRequest {
+  id                String         @id @default(uuid()) @db.Uuid
+  pageTranslationId String         @map("page_translation_id") @db.Uuid
+  submittedBy       String         @map("submitted_by") @db.Uuid
+  reviewedBy        String?        @map("reviewed_by") @db.Uuid
+  status            ApprovalStatus @default(pending)
+  reviewComment     String?        @map("review_comment") @db.Text
+  submittedAt       DateTime       @default(now()) @map("submitted_at") @db.Timestamptz()
+  reviewedAt        DateTime?      @map("reviewed_at") @db.Timestamptz()
+
+  pageTranslation PageTranslation @relation(fields: [pageTranslationId], references: [id], onDelete: Cascade)
+  submitter       User            @relation("ApprovalSubmittedBy", fields: [submittedBy], references: [id], onDelete: Restrict)
+  reviewer        User?           @relation("ApprovalReviewedBy", fields: [reviewedBy], references: [id], onDelete: Restrict)
+
+  @@map("approval_requests")
+}
+
+// ── Media ────────────────────────────────────────────────────────────────────
+
+model Media {
+  id          String   @id @default(uuid()) @db.Uuid
+  filename    String   @db.VarChar(255)
+  originalUrl String   @map("original_url") @db.Text
+  mimeType    String   @map("mime_type") @db.VarChar(100)
+  sizeBytes   Int      @map("size_bytes")
+  altText     String   @map("alt_text") @db.VarChar(125)
+  width       Int?
+  height      Int?
+  createdBy   String   @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  creator  User           @relation("MediaCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  variants MediaVariant[]
+
+  @@map("media")
+}
+
+// ── Media Variants ───────────────────────────────────────────────────────────
+
+model MediaVariant {
+  id          String           @id @default(uuid()) @db.Uuid
+  mediaId     String           @map("media_id") @db.Uuid
+  variantType MediaVariantType @map("variant_type")
+  url         String           @db.Text
+  width       Int?
+  height      Int?
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@map("media_variants")
+}
+
+// ── Audit Logs ───────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String?     @map("user_id") @db.Uuid
+  action     AuditAction
+  entityType String      @map("entity_type") @db.VarChar(100)
+  entityId   String?     @map("entity_id") @db.Uuid
+  before     Json?
+  after      Json?
+  ipAddress  String?     @map("ip_address") @db.VarChar(45)
+  userAgent  String?     @map("user_agent") @db.Text
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+// ── Redirects ────────────────────────────────────────────────────────────────
+
+model Redirect {
+  id         String   @id @default(uuid()) @db.Uuid
+  fromPath   String   @unique @map("from_path") @db.VarChar(500)
+  toPath     String   @map("to_path") @db.VarChar(500)
+  statusCode Int      @default(301) @map("status_code")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("redirects")
+}
+
+// ── Notifications ────────────────────────────────────────────────────────────
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  type       NotificationType
+  title      String           @db.VarChar(255)
+  body       String?          @db.Text
+  read       Boolean          @default(false)
+  entityType String?          @map("entity_type") @db.VarChar(100)
+  entityId   String?          @map("entity_id") @db.Uuid
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+// ── User Language Permissions ────────────────────────────────────────────────
+
+model UserLanguagePermission {
+  id     String     @id @default(uuid()) @db.Uuid
+  userId String     @map("user_id") @db.Uuid
+  locale LocaleCode
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, locale])
+  @@map("user_language_permissions")
+}
+
+// ── User Page Group Permissions ──────────────────────────────────────────────
+
+model UserPageGroupPermission {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+  pageGroup String @map("page_group") @db.VarChar(100)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pageGroup])
+  @@map("user_page_group_permissions")
+}

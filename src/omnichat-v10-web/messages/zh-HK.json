@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "siteName": "OmniChat",
+    "defaultTitle": "OmniChat - 將對話轉化為收入",
+    "defaultDescription": "OmniChat 是收入基礎設施，連接社交廣告投放與可歸因銷售，涵蓋 WhatsApp、LINE、WeChat、Instagram、Facebook、TikTok 及即時聊天。"
+  },
+  "nav": {
+    "solutions": "解決方案",
+    "platform": "平台",
+    "features": "功能",
+    "customers": "客戶",
+    "resources": "資源",
+    "pricing": "定價",
+    "company": "公司",
+    "bookDemo": "預約示範",
+    "contact": "聯繫我們",
+    "login": "登入"
+  },
+  "solutions": {
+    "title": "解決方案",
+    "overview": "解決方案概覽",
+    "customerService": "客戶服務",
+    "marketing": "市場營銷",
+    "omoSales": "OMO 銷售",
+    "socialCdp": "Social CDP"
+  },
+  "platform": {
+    "title": "平台",
+    "overview": "平台概覽",
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram",
+    "line": "LINE",
+    "wechatTiktok": "WeChat & TikTok",
+    "liveChat": "即時聊天",
+    "integrations": "整合"
+  },
+  "features": {
+    "title": "功能",
+    "omniAi": "Omni AI",
+    "broadcast": "廣播",
+    "journeyBuilder": "旅程編排",
+    "whatsappCommerce": "WhatsApp 商務",
+    "analytics": "分析"
+  },
+  "industries": {
+    "title": "行業",
+    "retail": "零售及時裝",
+    "beauty": "美容及健康",
+    "automotive": "汽車",
+    "travel": "旅遊及酒店"
+  },
+  "customers": {
+    "title": "客戶",
+    "caseStudies": "案例研究",
+    "testimonials": "客戶評價"
+  },
+  "resources": {
+    "title": "資源",
+    "blog": "博客",
+    "ebooksEvents": "電子書及活動"
+  },
+  "company": {
+    "title": "公司",
+    "about": "關於我們",
+    "partners": "合作夥伴計劃",
+    "media": "媒體中心"
+  },
+  "home": {
+    "heroTrustBadge": "深受亞洲逾 5,000 間企業信賴",
+    "heroHeadline": "將對話轉化為收入",
+    "heroSubheadline": "收入基礎設施，連接社交廣告投放與可歸因銷售。",
+    "heroCta1": "預約示範",
+    "heroCta2": "觀看示範",
+    "channelMarquee": "渠道",
+    "statsTitle": "數據說話",
+    "solutionsTitle": "為每個團隊提供解決方案",
+    "solutionsSubtitle": "從客戶服務到市場營銷、銷售及數據——OmniChat 驅動每一個收入觸點。",
+    "editorialTitle": "一個平台，涵蓋所有渠道",
+    "editorialSubtitle": "在一個強大的平台上統一 7+ 渠道的客戶對話。",
+    "industriesTitle": "為您的行業而建",
+    "industriesSubtitle": "為最重要的行業提供量身定制的解決方案。",
+    "caseStudiesTitle": "客戶成功故事",
+    "caseStudiesSubtitle": "了解領先品牌如何透過 OmniChat 推動收入。",
+    "integrationsTitle": "整合",
+    "integrationsSubtitle": "將 OmniChat 與您已有的工具連接。",
+    "integrationsCount": "200+ 整合",
+    "finalCtaHeadline": "開始將對話轉化為收入",
+    "finalCtaCta1": "預約示範",
+    "finalCtaCta2": "聯繫銷售"
+  },
+  "pricing": {
+    "title": "定價",
+    "subtitle": "為各種規模企業提供透明方案。",
+    "compareFeatures": "比較功能",
+    "getStarted": "立即開始",
+    "contactSales": "聯繫銷售",
+    "perMonth": "/月",
+    "popular": "最受歡迎"
+  },
+  "bookDemo": {
+    "title": "預約示範",
+    "subtitle": "了解 OmniChat 如何為您的業務帶來收入。",
+    "formName": "姓名",
+    "formEmail": "工作電郵",
+    "formCompany": "公司",
+    "formPhone": "電話號碼",
+    "formJobTitle": "職位",
+    "formMessage": "訊息（選填）",
+    "formSubmit": "申請示範",
+    "formSuccess": "感謝您！我們會在 1 個工作天內聯繫您。",
+    "formError": "出了點問題，請重試。"
+  },
+  "contact": {
+    "title": "聯繫我們",
+    "subtitle": "有疑問？歡迎聯繫我們。",
+    "formName": "姓名",
+    "formEmail": "電郵地址",
+    "formCompany": "公司（選填）",
+    "formPhone": "電話（選填）",
+    "formSubject": "主題",
+    "formMessage": "訊息",
+    "formSubmit": "發送訊息",
+    "formSuccess": "感謝您的聯繫！我們會在 2 個工作天內回覆。",
+    "formError": "出了點問題，請重試。"
+  },
+  "legal": {
+    "title": "法律",
+    "privacyPolicy": "私隱政策",
+    "termsOfService": "服務條款"
+  },
+  "consent": {
+    "title": "Cookie 偏好設定",
+    "description": "我們使用 Cookie 來提升您的瀏覽體驗、提供個人化內容，並分析流量。您可以在下方管理偏好設定。",
+    "necessary": "必要",
+    "necessaryDescription": "網站運作所必需，無法停用。",
+    "analytics": "分析",
+    "analyticsDescription": "幫助我們了解訪客如何與網站互動。",
+    "marketing": "市場營銷",
+    "marketingDescription": "用於投放相關廣告及追蹤活動效果。",
+    "acceptAll": "全部接受",
+    "rejectOptional": "拒絕非必要",
+    "savePreferences": "儲存偏好"
+  },
+  "common": {
+    "learnMore": "了解更多",
+    "readMore": "閱讀更多",
+    "viewAll": "查看全部",
+    "backTo": "返回{page}",
+    "loading": "載入中...",
+    "error": "發生錯誤",
+    "errorTitle": "Oops",
+    "errorGeneric": "An unexpected error occurred.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "home": "Home",
+    "retry": "重試",
+    "close": "關閉",
+    "menu": "選單",
+    "search": "搜尋",
+    "language": "語言",
+    "scrollToTop": "回到頂部",
+    "skipToContent": "Skip to main content",
+    "comparison": {
+      "feature": "Feature"
+    }
+  },
+  "footer": {
+    "copyright": "© {year} OmniChat. 保留所有權利。",
+    "privacy": "私隱政策",
+    "terms": "服務條款",
+    "newsletter": "訂閱我們的電子通訊",
+    "newsletterPlaceholder": "輸入您的電郵",
+    "newsletterCta": "訂閱",
+    "newsletterSuccess": "感謝訂閱！",
+    "newsletterError": "出了點問題，請重試。"
+  },
+  "breadcrumbs": {
+    "home": "首頁"
+  },
+  "caseStudies": {
+    "title": "案例研究",
+    "subtitle": "使用 OmniChat 的品牌實際成果。",
+    "filterIndustry": "按行業篩選",
+    "filterChannel": "按渠道篩選",
+    "allIndustries": "所有行業",
+    "allChannels": "所有渠道",
+    "readCaseStudy": "閱讀案例"
+  },
+  "testimonials": {
+    "title": "客戶評價",
+    "subtitle": "聽聽我們的客戶如何評價 OmniChat。"
+  },
+  "blog": {
+    "title": "博客",
+    "subtitle": "來自 OmniChat 團隊的見解、技巧及新聞。",
+    "readArticle": "閱讀文章",
+    "publishedOn": "發佈於 {date}"
+  },
+  "ebooksEvents": {
+    "title": "電子書及活動",
+    "subtitle": "下載資源及報名參加即將舉行的活動。",
+    "download": "下載",
+    "register": "報名"
+  },
+  "about": {
+    "title": "關於我們",
+    "subtitle": "OmniChat 背後的團隊。"
+  },
+  "partners": {
+    "title": "合作夥伴計劃",
+    "subtitle": "加入 OmniChat 合作夥伴生態系統。",
+    "applyCta": "立即申請"
+  },
+  "media": {
+    "title": "媒體中心",
+    "subtitle": "新聞稿、媒體資料包及品牌素材。"
+  },
+  "alternatives": {
+    "title": "比較 OmniChat",
+    "subtitle": "了解 OmniChat 與其他解決方案的比較。"
+  }
+}

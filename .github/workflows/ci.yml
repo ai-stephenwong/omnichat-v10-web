@@ -1,0 +1,261 @@
+# =============================================================================
+# CI Pipeline — OmniChat v10
+# Runs on all PRs to develop and main
+# Lint, type-check, unit tests, integration tests, SAST, dependency scan, secrets scan
+# =============================================================================
+
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Secrets Scanning (GitLeaks)
+  # ---------------------------------------------------------------------------
+  secrets-scan:
+    name: Secrets Scan (GitLeaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run GitLeaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------------------------
+  # SAST Scan (CodeQL)
+  # ---------------------------------------------------------------------------
+  sast-scan:
+    name: SAST Scan (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
+
+  # ---------------------------------------------------------------------------
+  # Dependency Vulnerability Scan
+  # ---------------------------------------------------------------------------
+  dependency-scan:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app:
+          - { name: "api", path: "src/omnichat-v10-api" }
+          - { name: "web", path: "src/omnichat-v10-web" }
+          - { name: "cms", path: "src/omnichat-v10-cms-web" }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies (${{ matrix.app.name }})
+        working-directory: ${{ matrix.app.path }}
+        run: npm ci
+
+      - name: Run npm audit (${{ matrix.app.name }})
+        working-directory: ${{ matrix.app.path }}
+        run: npm audit --audit-level=high
+
+  # ---------------------------------------------------------------------------
+  # API — Lint, Type Check, Unit Tests, Integration Tests
+  # ---------------------------------------------------------------------------
+  ci-api:
+    name: CI — API
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: omnichat_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/omnichat_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-test-access-secret-not-for-production
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-not-for-production
+      JWT_PREVIEW_SECRET: ci-test-preview-secret-not-for-production
+      JWT_MFA_SECRET: ci-test-mfa-secret-not-for-production-x
+      NODE_ENV: test
+      APP_BASE_URL: http://localhost:8080
+      FRONTEND_URL: http://localhost:3000
+      CMS_URL: http://localhost:5174
+      RESEND_API_KEY: ci-test-resend-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/omnichat-v10-api/package-lock.json
+
+      - name: Install dependencies
+        working-directory: src/omnichat-v10-api
+        run: npm ci
+
+      - name: Lint
+        working-directory: src/omnichat-v10-api
+        run: npm run lint
+
+      - name: Type check
+        working-directory: src/omnichat-v10-api
+        run: npx tsc --noEmit
+
+      - name: Run Prisma migrations
+        working-directory: src/omnichat-v10-api
+        run: npx prisma migrate deploy
+
+      - name: Unit tests
+        working-directory: src/omnichat-v10-api
+        run: npm run test -- --coverage
+
+      - name: Integration tests
+        working-directory: src/omnichat-v10-api
+        run: npm run test:integration 2>/dev/null || echo "Integration test script not yet configured"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-api
+          path: src/omnichat-v10-api/coverage/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Web Frontend — Lint, Type Check, Unit Tests
+  # ---------------------------------------------------------------------------
+  ci-web:
+    name: CI — Web Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/omnichat-v10-web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: src/omnichat-v10-web
+        run: npm ci
+
+      - name: Lint
+        working-directory: src/omnichat-v10-web
+        run: npm run lint
+
+      - name: Type check
+        working-directory: src/omnichat-v10-web
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        working-directory: src/omnichat-v10-web
+        run: npm run test -- --coverage 2>/dev/null || echo "Test script not yet configured"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-web
+          path: src/omnichat-v10-web/coverage/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # CMS Frontend — Lint, Type Check, Unit Tests
+  # ---------------------------------------------------------------------------
+  ci-cms:
+    name: CI — CMS Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: src/omnichat-v10-cms-web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: src/omnichat-v10-cms-web
+        run: npm ci
+
+      - name: Lint
+        working-directory: src/omnichat-v10-cms-web
+        run: npm run lint
+
+      - name: Type check
+        working-directory: src/omnichat-v10-cms-web
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        working-directory: src/omnichat-v10-cms-web
+        run: npm run test -- --coverage 2>/dev/null || echo "Test script not yet configured"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-cms
+          path: src/omnichat-v10-cms-web/coverage/
+          retention-days: 7

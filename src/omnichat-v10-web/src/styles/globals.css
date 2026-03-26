@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ─── Brand Colours ─────────────────────────── */
+  --oc-color-brand-primary: #4F46E5;
+  --oc-color-brand-primary-dark: #3730A3;
+  --oc-color-brand-primary-light: #818CF8;
+  --oc-color-brand-secondary: #06B6D4;
+  --oc-color-brand-secondary-dark: #0891B2;
+
+  /* ─── Surfaces ──────────────────────────────── */
+  --oc-color-surface: #FFFFFF;
+  --oc-color-surface-muted: #F8FAFC;
+  --oc-color-surface-elevated: #FFFFFF;
+
+  /* ─── Foreground ────────────────────────────── */
+  --oc-color-foreground: #0F172A;
+  --oc-color-foreground-muted: #64748B;
+  --oc-color-foreground-inverted: #FFFFFF;
+
+  /* ─── Semantic ──────────────────────────────── */
+  --oc-color-success: #22C55E;
+  --oc-color-warning: #F59E0B;
+  --oc-color-error: #EF4444;
+  --oc-color-info: #3B82F6;
+  --oc-color-border: #E2E8F0;
+
+  /* ─── Typography ────────────────────────────── */
+  --oc-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --oc-font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --oc-font-cjk: 'Noto Sans TC', 'Noto Sans SC', sans-serif;
+
+  /* ─── Radius ────────────────────────────────── */
+  --oc-radius-sm: 0.375rem;
+  --oc-radius-md: 0.5rem;
+  --oc-radius-lg: 0.75rem;
+  --oc-radius-xl: 1rem;
+
+  /* ─── Shadows ───────────────────────────────── */
+  --oc-shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --oc-shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --oc-shadow-elevated: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  --oc-color-surface: #0F172A;
+  --oc-color-surface-muted: #1E293B;
+  --oc-color-surface-elevated: #1E293B;
+  --oc-color-foreground: #F8FAFC;
+  --oc-color-foreground-muted: #94A3B8;
+  --oc-color-foreground-inverted: #0F172A;
+  --oc-color-border: #334155;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-foreground antialiased;
+    font-family: var(--oc-font-sans);
+  }
+
+  /* Focus visible indicator — WCAG 2.2 AA compliance */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-primary;
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-primary to-brand-secondary bg-clip-text text-transparent;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-24;
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "siteName": "OmniChat",
+    "defaultTitle": "OmniChat - Turn Chats into Revenue",
+    "defaultDescription": "OmniChat is the revenue infrastructure that closes the loop between social ad spend and attributable sales across WhatsApp, LINE, WeChat, Instagram, Facebook, TikTok, and Live Chat."
+  },
+  "nav": {
+    "solutions": "Solutions",
+    "platform": "Platform",
+    "features": "Features",
+    "customers": "Customers",
+    "resources": "Resources",
+    "pricing": "Pricing",
+    "company": "Company",
+    "bookDemo": "Book a Demo",
+    "contact": "Contact",
+    "login": "Login"
+  },
+  "solutions": {
+    "title": "Solutions",
+    "overview": "Solutions Overview",
+    "customerService": "Customer Service",
+    "marketing": "Marketing",
+    "omoSales": "OMO Sales",
+    "socialCdp": "Social CDP"
+  },
+  "platform": {
+    "title": "Platform",
+    "overview": "Platform Overview",
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram",
+    "line": "LINE",
+    "wechatTiktok": "WeChat & TikTok",
+    "liveChat": "Live Chat",
+    "integrations": "Integrations"
+  },
+  "features": {
+    "title": "Features",
+    "omniAi": "Omni AI",
+    "broadcast": "Broadcast",
+    "journeyBuilder": "Journey Builder",
+    "whatsappCommerce": "WhatsApp Commerce",
+    "analytics": "Analytics"
+  },
+  "industries": {
+    "title": "Industries",
+    "retail": "Retail & Fashion",
+    "beauty": "Beauty & Wellness",
+    "automotive": "Automotive",
+    "travel": "Travel & Hospitality"
+  },
+  "customers": {
+    "title": "Customers",
+    "caseStudies": "Case Studies",
+    "testimonials": "Testimonials"
+  },
+  "resources": {
+    "title": "Resources",
+    "blog": "Blog",
+    "ebooksEvents": "E-books & Events"
+  },
+  "company": {
+    "title": "Company",
+    "about": "About Us",
+    "partners": "Partner Program",
+    "media": "Media Centre"
+  },
+  "home": {
+    "heroTrustBadge": "Trusted by 5,000+ businesses across Asia",
+    "heroHeadline": "Turn Chats into Revenue",
+    "heroSubheadline": "The revenue infrastructure that closes the loop between social ad spend and attributable sales.",
+    "heroCta1": "Book a Demo",
+    "heroCta2": "Watch Demo",
+    "channelMarquee": "Channels",
+    "statsTitle": "The Numbers Speak",
+    "solutionsTitle": "Solutions for Every Team",
+    "solutionsSubtitle": "From customer service to marketing, sales, and data — OmniChat powers every revenue touchpoint.",
+    "editorialTitle": "One Platform, Every Channel",
+    "editorialSubtitle": "Unify your customer conversations across 7+ channels in one powerful platform.",
+    "industriesTitle": "Built for Your Industry",
+    "industriesSubtitle": "Tailored solutions for the verticals that matter most.",
+    "caseStudiesTitle": "Customer Success Stories",
+    "caseStudiesSubtitle": "See how leading brands drive revenue with OmniChat.",
+    "integrationsTitle": "Integrations",
+    "integrationsSubtitle": "Connect OmniChat with the tools you already use.",
+    "integrationsCount": "200+ integrations",
+    "finalCtaHeadline": "Start turning chats into revenue",
+    "finalCtaCta1": "Book a Demo",
+    "finalCtaCta2": "Contact Sales"
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Transparent plans for every business size.",
+    "compareFeatures": "Compare Features",
+    "getStarted": "Get Started",
+    "contactSales": "Contact Sales",
+    "perMonth": "/month",
+    "popular": "Most Popular"
+  },
+  "bookDemo": {
+    "title": "Book a Demo",
+    "subtitle": "See how OmniChat can drive revenue for your business.",
+    "formName": "Full Name",
+    "formEmail": "Work Email",
+    "formCompany": "Company",
+    "formPhone": "Phone Number",
+    "formJobTitle": "Job Title",
+    "formMessage": "Message (optional)",
+    "formSubmit": "Request a Demo",
+    "formSuccess": "Thank you! We'll be in touch within 1 business day.",
+    "formError": "Something went wrong. Please try again."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Have a question? We'd love to hear from you.",
+    "formName": "Full Name",
+    "formEmail": "Email Address",
+    "formCompany": "Company (optional)",
+    "formPhone": "Phone (optional)",
+    "formSubject": "Subject",
+    "formMessage": "Message",
+    "formSubmit": "Send Message",
+    "formSuccess": "Thank you for reaching out! We'll respond within 2 business days.",
+    "formError": "Something went wrong. Please try again."
+  },
+  "legal": {
+    "title": "Legal",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service"
+  },
+  "consent": {
+    "title": "Cookie Preferences",
+    "description": "We use cookies to enhance your browsing experience, serve personalised content, and analyse our traffic. You can manage your preferences below.",
+    "necessary": "Necessary",
+    "necessaryDescription": "Essential for the website to function. Cannot be disabled.",
+    "analytics": "Analytics",
+    "analyticsDescription": "Help us understand how visitors interact with our website.",
+    "marketing": "Marketing",
+    "marketingDescription": "Used to deliver relevant ads and track campaign effectiveness.",
+    "acceptAll": "Accept All",
+    "rejectOptional": "Reject Optional",
+    "savePreferences": "Save Preferences"
+  },
+  "common": {
+    "learnMore": "Learn More",
+    "readMore": "Read More",
+    "viewAll": "View All",
+    "backTo": "Back to {page}",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "errorTitle": "Oops",
+    "errorGeneric": "An unexpected error occurred.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "home": "Home",
+    "retry": "Retry",
+    "skipToContent": "Skip to main content",
+    "comparison": {
+      "feature": "Feature"
+    },
+    "close": "Close",
+    "menu": "Menu",
+    "search": "Search",
+    "language": "Language",
+    "scrollToTop": "Scroll to top"
+  },
+  "footer": {
+    "copyright": "© {year} OmniChat. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "newsletter": "Subscribe to our newsletter",
+    "newsletterPlaceholder": "Enter your email",
+    "newsletterCta": "Subscribe",
+    "newsletterSuccess": "Thanks for subscribing!",
+    "newsletterError": "Something went wrong. Please try again."
+  },
+  "breadcrumbs": {
+    "home": "Home"
+  },
+  "caseStudies": {
+    "title": "Case Studies",
+    "subtitle": "Real results from real brands using OmniChat.",
+    "filterIndustry": "Filter by Industry",
+    "filterChannel": "Filter by Channel",
+    "allIndustries": "All Industries",
+    "allChannels": "All Channels",
+    "readCaseStudy": "Read Case Study"
+  },
+  "testimonials": {
+    "title": "Testimonials",
+    "subtitle": "What our customers say about OmniChat."
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Insights, tips, and news from the OmniChat team.",
+    "readArticle": "Read Article",
+    "publishedOn": "Published on {date}"
+  },
+  "ebooksEvents": {
+    "title": "E-books & Events",
+    "subtitle": "Download resources and register for upcoming events.",
+    "download": "Download",
+    "register": "Register"
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "The team behind OmniChat."
+  },
+  "partners": {
+    "title": "Partner Program",
+    "subtitle": "Join the OmniChat partner ecosystem.",
+    "applyCta": "Apply Now"
+  },
+  "media": {
+    "title": "Media Centre",
+    "subtitle": "Press releases, media kit, and brand assets."
+  },
+  "alternatives": {
+    "title": "Compare OmniChat",
+    "subtitle": "See how OmniChat compares to other solutions."
+  }
+}

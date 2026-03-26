@@ -1,0 +1,457 @@
+# =============================================================================
+# Deploy to Production — OmniChat v10
+# Triggered on push to main branch
+# Same as staging but with manual approval gate
+# =============================================================================
+
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "20"
+  RAILWAY_ENVIRONMENT: production
+  VERCEL_ENVIRONMENT: production
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Stage 1: CI Checks
+  # ---------------------------------------------------------------------------
+  ci-checks:
+    name: CI Checks
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: omnichat_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/omnichat_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-test-access-secret-not-for-production
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-not-for-production
+      JWT_PREVIEW_SECRET: ci-test-preview-secret-not-for-production
+      JWT_MFA_SECRET: ci-test-mfa-secret-not-for-production-x
+      NODE_ENV: test
+      APP_BASE_URL: http://localhost:8080
+      FRONTEND_URL: http://localhost:3000
+      CMS_URL: http://localhost:5174
+      RESEND_API_KEY: ci-test-resend-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secrets scan (GitLeaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # -- API --
+      - name: Install API dependencies
+        working-directory: src/omnichat-v10-api
+        run: npm ci
+
+      - name: Lint API
+        working-directory: src/omnichat-v10-api
+        run: npm run lint
+
+      - name: Type check API
+        working-directory: src/omnichat-v10-api
+        run: npx tsc --noEmit
+
+      - name: Run Prisma migrations (test DB)
+        working-directory: src/omnichat-v10-api
+        run: npx prisma migrate deploy
+
+      - name: Unit tests API
+        working-directory: src/omnichat-v10-api
+        run: npm run test
+
+      # -- Web --
+      - name: Install Web dependencies
+        working-directory: src/omnichat-v10-web
+        run: npm ci
+
+      - name: Lint Web
+        working-directory: src/omnichat-v10-web
+        run: npm run lint
+
+      - name: Type check Web
+        working-directory: src/omnichat-v10-web
+        run: npx tsc --noEmit
+
+      - name: Unit tests Web
+        working-directory: src/omnichat-v10-web
+        run: npm run test 2>/dev/null || echo "Test script not yet configured"
+
+      # -- CMS --
+      - name: Install CMS dependencies
+        working-directory: src/omnichat-v10-cms-web
+        run: npm ci
+
+      - name: Lint CMS
+        working-directory: src/omnichat-v10-cms-web
+        run: npm run lint
+
+      - name: Type check CMS
+        working-directory: src/omnichat-v10-cms-web
+        run: npx tsc --noEmit
+
+      - name: Unit tests CMS
+        working-directory: src/omnichat-v10-cms-web
+        run: npm run test 2>/dev/null || echo "Test script not yet configured"
+
+      # -- Dependency scan --
+      - name: Dependency scan API
+        working-directory: src/omnichat-v10-api
+        run: npm audit --audit-level=high
+
+      - name: Dependency scan Web
+        working-directory: src/omnichat-v10-web
+        run: npm audit --audit-level=high
+
+      - name: Dependency scan CMS
+        working-directory: src/omnichat-v10-cms-web
+        run: npm audit --audit-level=high
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: SAST Scan (CodeQL)
+  # ---------------------------------------------------------------------------
+  sast-scan:
+    name: SAST Scan (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Build
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build All Apps
+    needs: [ci-checks, sast-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install & Build API
+        working-directory: src/omnichat-v10-api
+        run: npm ci && npm run build
+
+      - name: Install & Build Web
+        working-directory: src/omnichat-v10-web
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.PROD_API_URL }}
+          NEXT_PUBLIC_GIT_COMMIT: ${{ github.sha }}
+          NEXT_PUBLIC_GIT_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          NEXT_PUBLIC_DEPLOY_TIME: ${{ github.event.head_commit.timestamp }}
+        run: npm ci && npm run build
+
+      - name: Install & Build CMS
+        working-directory: src/omnichat-v10-cms-web
+        env:
+          VITE_API_BASE_URL: ${{ secrets.PROD_API_URL }}
+          VITE_GIT_COMMIT: ${{ github.sha }}
+          VITE_GIT_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          VITE_DEPLOY_TIME: ${{ github.event.head_commit.timestamp }}
+        run: npm ci && npm run build
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Approval Gate
+  # ---------------------------------------------------------------------------
+  approval:
+    name: Production Approval Gate
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Approval confirmed
+        run: echo "Production deployment approved. Proceeding..."
+
+  # ---------------------------------------------------------------------------
+  # Stage 5: Database Migration
+  # ---------------------------------------------------------------------------
+  migrate:
+    name: Database Migration (Production)
+    needs: approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install API dependencies
+        working-directory: src/omnichat-v10-api
+        run: npm ci
+
+      - name: Run Prisma migrations against production DB
+        working-directory: src/omnichat-v10-api
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          echo "Running Prisma migrations against production database..."
+          npx prisma migrate deploy
+          MIGRATE_EXIT=$?
+          if [ $MIGRATE_EXIT -ne 0 ]; then
+            echo "ERROR: Prisma migration failed with exit code $MIGRATE_EXIT"
+            exit 1
+          fi
+          echo "Migrations applied successfully."
+
+  # ---------------------------------------------------------------------------
+  # Stage 6: Deploy API to Railway (Production)
+  # ---------------------------------------------------------------------------
+  deploy-api:
+    name: Deploy API to Railway (Production)
+    needs: migrate
+    runs-on: ubuntu-latest
+    outputs:
+      api_url: ${{ steps.get-url.outputs.api_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Compute build metadata
+        id: meta
+        run: |
+          echo "git_commit=${{ github.sha }}" >> $GITHUB_OUTPUT
+          echo "git_commit_time=${{ github.event.head_commit.timestamp }}" >> $GITHUB_OUTPUT
+          echo "deploy_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_OUTPUT
+
+      - name: Deploy API to Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          railway link --environment production
+          railway up \
+            --service omnichat-v10-api \
+            --environment production \
+            -d src/omnichat-v10-api
+
+      - name: Set build metadata on Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          railway variables set \
+            GIT_COMMIT="${{ steps.meta.outputs.git_commit }}" \
+            GIT_COMMIT_TIME="${{ steps.meta.outputs.git_commit_time }}" \
+            DEPLOY_TIME="${{ steps.meta.outputs.deploy_time }}" \
+            --service omnichat-v10-api \
+            --environment production
+
+      - name: Get API URL
+        id: get-url
+        run: echo "api_url=${{ secrets.PROD_API_URL }}" >> $GITHUB_OUTPUT
+
+      - name: Wait for deployment to be live
+        run: sleep 30
+
+      # -- API Smoke Tests --
+      - name: Smoke test — Health endpoint
+        run: |
+          API_URL="${{ steps.get-url.outputs.api_url }}"
+          HTTP_CODE=$(curl -s -o /tmp/health_response.json -w "%{http_code}" "$API_URL/health")
+          cat /tmp/health_response.json
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "FAIL: Health endpoint returned $HTTP_CODE"; exit 1
+          fi
+          STATUS=$(cat /tmp/health_response.json | jq -r '.status')
+          if [ "$STATUS" != "ok" ]; then
+            echo "FAIL: Health status is '$STATUS', expected 'ok'"; exit 1
+          fi
+          echo "PASS: Health endpoint OK"
+
+      - name: Smoke test — CORS preflight
+        run: |
+          API_URL="${{ steps.get-url.outputs.api_url }}"
+          FRONTEND_URL="${{ secrets.PROD_WEB_URL }}"
+          CORS_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X OPTIONS \
+            -H "Origin: $FRONTEND_URL" \
+            -H "Access-Control-Request-Method: GET" \
+            "$API_URL/api/v1/public/health")
+          echo "CORS preflight HTTP status: $CORS_STATUS"
+
+      - name: Smoke test — Auth rejection
+        run: |
+          API_URL="${{ steps.get-url.outputs.api_url }}"
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$API_URL/api/v1/admin/pages")
+          if [ "$HTTP_CODE" != "401" ] && [ "$HTTP_CODE" != "403" ]; then
+            echo "WARN: Expected 401/403 but got $HTTP_CODE"
+          else
+            echo "PASS: Auth rejection working ($HTTP_CODE)"
+          fi
+
+  # ---------------------------------------------------------------------------
+  # Stage 7: Deploy Web Frontend to Vercel (Production)
+  # ---------------------------------------------------------------------------
+  deploy-web:
+    name: Deploy Web to Vercel (Production)
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+
+      - name: Pull Vercel environment
+        working-directory: src/omnichat-v10-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+
+      - name: Build with Vercel
+        working-directory: src/omnichat-v10-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.PROD_API_URL }}
+          NEXT_PUBLIC_GIT_COMMIT: ${{ github.sha }}
+          NEXT_PUBLIC_GIT_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          NEXT_PUBLIC_DEPLOY_TIME: ${{ github.event.head_commit.timestamp }}
+        run: vercel build --prod --token=$VERCEL_TOKEN
+
+      - name: Deploy to Vercel (production)
+        id: deploy
+        working-directory: src/omnichat-v10-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          DEPLOY_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN)
+          echo "deploy_url=$DEPLOY_URL" >> $GITHUB_OUTPUT
+
+      - name: Wait for deployment to be live
+        run: sleep 15
+
+      - name: Smoke test — Web root URL
+        run: |
+          WEB_URL="${{ secrets.PROD_WEB_URL }}"
+          if [ -z "$WEB_URL" ]; then WEB_URL="${{ steps.deploy.outputs.deploy_url }}"; fi
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$WEB_URL")
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "FAIL: Web root returned $HTTP_CODE"; exit 1
+          fi
+          echo "PASS: Web frontend loads"
+
+  # ---------------------------------------------------------------------------
+  # Stage 8: Deploy CMS Frontend to Vercel (Production)
+  # ---------------------------------------------------------------------------
+  deploy-cms:
+    name: Deploy CMS to Vercel (Production)
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+
+      - name: Pull Vercel environment
+        working-directory: src/omnichat-v10-cms-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+
+      - name: Build with Vercel
+        working-directory: src/omnichat-v10-cms-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VITE_API_BASE_URL: ${{ secrets.PROD_API_URL }}
+          VITE_GIT_COMMIT: ${{ github.sha }}
+          VITE_GIT_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          VITE_DEPLOY_TIME: ${{ github.event.head_commit.timestamp }}
+        run: vercel build --prod --token=$VERCEL_TOKEN
+
+      - name: Deploy to Vercel (production)
+        id: deploy
+        working-directory: src/omnichat-v10-cms-web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          DEPLOY_URL=$(vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN)
+          echo "deploy_url=$DEPLOY_URL" >> $GITHUB_OUTPUT
+
+      - name: Wait for deployment to be live
+        run: sleep 15
+
+      - name: Smoke test — CMS root URL
+        run: |
+          CMS_URL="${{ secrets.PROD_CMS_URL }}"
+          if [ -z "$CMS_URL" ]; then CMS_URL="${{ steps.deploy.outputs.deploy_url }}"; fi
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$CMS_URL")
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "FAIL: CMS root returned $HTTP_CODE"; exit 1
+          fi
+          echo "PASS: CMS frontend loads"

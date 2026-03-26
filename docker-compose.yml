@@ -1,0 +1,94 @@
+# =============================================================================
+# Docker Compose — OmniChat v10 Local Development
+# Usage: docker-compose up
+# =============================================================================
+
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 16
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: omnichat-v10-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: omnichat_v10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Redis 7
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: omnichat-v10-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # API Server (Node.js, hot reload)
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: ./src/omnichat-v10-api
+      dockerfile: Dockerfile.dev
+    container_name: omnichat-v10-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      NODE_ENV: development
+      PORT: 8080
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/omnichat_v10
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: local-dev-jwt-access-secret-do-not-use-in-production-min32chars
+      JWT_REFRESH_SECRET: local-dev-jwt-refresh-secret-do-not-use-in-production-min32chars
+      JWT_PREVIEW_SECRET: local-dev-jwt-preview-secret-do-not-use-in-production-min32chars
+      JWT_MFA_SECRET: local-dev-jwt-mfa-secret-do-not-use-in-production-min32chars
+      APP_BASE_URL: http://localhost:8080
+      FRONTEND_URL: http://localhost:3000
+      CMS_URL: http://localhost:5174
+      RESEND_API_KEY: re_placeholder_local_dev
+      RESEND_FROM_EMAIL: noreply@omnichat.ai
+      MEDIA_UPLOAD_DIR: ./uploads
+      MEDIA_CDN_BASE_URL: http://localhost:8080/uploads
+    volumes:
+      - ./src/omnichat-v10-api/src:/app/src
+      - ./src/omnichat-v10-api/prisma:/app/prisma
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local

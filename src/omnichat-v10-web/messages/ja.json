@@ -1,0 +1,223 @@
+{
+  "metadata": {
+    "siteName": "OmniChat",
+    "defaultTitle": "OmniChat - チャットを収益に変える",
+    "defaultDescription": "OmniChat は、WhatsApp、LINE、WeChat、Instagram、Facebook、TikTok、ライブチャットを通じて、ソーシャル広告費と帰属可能な売上を結びつける収益インフラです。"
+  },
+  "nav": {
+    "solutions": "ソリューション",
+    "platform": "プラットフォーム",
+    "features": "機能",
+    "customers": "お客様",
+    "resources": "リソース",
+    "pricing": "料金",
+    "company": "会社情報",
+    "bookDemo": "デモを予約",
+    "contact": "お問い合わせ",
+    "login": "ログイン"
+  },
+  "solutions": {
+    "title": "ソリューション",
+    "overview": "ソリューション概要",
+    "customerService": "カスタマーサービス",
+    "marketing": "マーケティング",
+    "omoSales": "OMO セールス",
+    "socialCdp": "Social CDP"
+  },
+  "platform": {
+    "title": "プラットフォーム",
+    "overview": "プラットフォーム概要",
+    "whatsapp": "WhatsApp",
+    "messenger": "Messenger",
+    "instagram": "Instagram",
+    "line": "LINE",
+    "wechatTiktok": "WeChat & TikTok",
+    "liveChat": "ライブチャット",
+    "integrations": "連携"
+  },
+  "features": {
+    "title": "機能",
+    "omniAi": "Omni AI",
+    "broadcast": "ブロードキャスト",
+    "journeyBuilder": "ジャーニービルダー",
+    "whatsappCommerce": "WhatsApp コマース",
+    "analytics": "アナリティクス"
+  },
+  "industries": {
+    "title": "業界",
+    "retail": "小売・ファッション",
+    "beauty": "美容・ウェルネス",
+    "automotive": "自動車",
+    "travel": "旅行・ホスピタリティ"
+  },
+  "customers": {
+    "title": "お客様",
+    "caseStudies": "導入事例",
+    "testimonials": "お客様の声"
+  },
+  "resources": {
+    "title": "リソース",
+    "blog": "ブログ",
+    "ebooksEvents": "電子書籍・イベント"
+  },
+  "company": {
+    "title": "会社情報",
+    "about": "会社概要",
+    "partners": "パートナープログラム",
+    "media": "メディアセンター"
+  },
+  "home": {
+    "heroTrustBadge": "アジア全域で 5,000 社以上の企業に信頼されています",
+    "heroHeadline": "チャットを収益に変える",
+    "heroSubheadline": "ソーシャル広告費と帰属可能な売上を結びつける収益インフラ。",
+    "heroCta1": "デモを予約",
+    "heroCta2": "デモを見る",
+    "channelMarquee": "チャネル",
+    "statsTitle": "数字が語る",
+    "solutionsTitle": "すべてのチームのためのソリューション",
+    "solutionsSubtitle": "カスタマーサービスからマーケティング、セールス、データまで — OmniChat がすべての収益タッチポイントを支えます。",
+    "editorialTitle": "ひとつのプラットフォーム、すべてのチャネル",
+    "editorialSubtitle": "7 つ以上のチャネルの顧客会話をひとつの強力なプラットフォームで統合。",
+    "industriesTitle": "あなたの業界のために",
+    "industriesSubtitle": "最も重要な業界に合わせたソリューション。",
+    "caseStudiesTitle": "お客様の成功事例",
+    "caseStudiesSubtitle": "大手ブランドが OmniChat で収益をどう伸ばしたかご覧ください。",
+    "integrationsTitle": "連携",
+    "integrationsSubtitle": "OmniChat を既存のツールと接続。",
+    "integrationsCount": "200 以上の連携",
+    "finalCtaHeadline": "チャットを収益に変えましょう",
+    "finalCtaCta1": "デモを予約",
+    "finalCtaCta2": "セールスに連絡"
+  },
+  "pricing": {
+    "title": "料金",
+    "subtitle": "あらゆるビジネス規模に対応する透明な料金プラン。",
+    "compareFeatures": "機能を比較",
+    "getStarted": "始める",
+    "contactSales": "セールスに連絡",
+    "perMonth": "/月",
+    "popular": "人気No.1"
+  },
+  "bookDemo": {
+    "title": "デモを予約",
+    "subtitle": "OmniChat がビジネスの収益をどう伸ばすかご確認ください。",
+    "formName": "お名前",
+    "formEmail": "会社メール",
+    "formCompany": "会社名",
+    "formPhone": "電話番号",
+    "formJobTitle": "役職",
+    "formMessage": "メッセージ（任意）",
+    "formSubmit": "デモをリクエスト",
+    "formSuccess": "ありがとうございます！1 営業日以内にご連絡いたします。",
+    "formError": "エラーが発生しました。もう一度お試しください。"
+  },
+  "contact": {
+    "title": "お問い合わせ",
+    "subtitle": "ご質問がありますか？お気軽にご連絡ください。",
+    "formName": "お名前",
+    "formEmail": "メールアドレス",
+    "formCompany": "会社名（任意）",
+    "formPhone": "電話番号（任意）",
+    "formSubject": "件名",
+    "formMessage": "メッセージ",
+    "formSubmit": "メッセージを送信",
+    "formSuccess": "お問い合わせありがとうございます！2 営業日以内にご返信いたします。",
+    "formError": "エラーが発生しました。もう一度お試しください。"
+  },
+  "legal": {
+    "title": "法務",
+    "privacyPolicy": "プライバシーポリシー",
+    "termsOfService": "利用規約"
+  },
+  "consent": {
+    "title": "Cookie 設定",
+    "description": "当サイトでは、ブラウジング体験の向上、パーソナライズされたコンテンツの提供、トラフィックの分析のために Cookie を使用しています。以下で設定を管理できます。",
+    "necessary": "必須",
+    "necessaryDescription": "ウェブサイトの機能に必要です。無効にできません。",
+    "analytics": "アナリティクス",
+    "analyticsDescription": "訪問者がウェブサイトをどのように利用しているかの理解に役立ちます。",
+    "marketing": "マーケティング",
+    "marketingDescription": "関連する広告の配信やキャンペーン効果の追跡に使用されます。",
+    "acceptAll": "すべて受け入れる",
+    "rejectOptional": "オプションを拒否",
+    "savePreferences": "設定を保存"
+  },
+  "common": {
+    "learnMore": "詳しく見る",
+    "readMore": "もっと読む",
+    "viewAll": "すべて表示",
+    "backTo": "{page}に戻る",
+    "loading": "読み込み中...",
+    "error": "エラーが発生しました",
+    "errorTitle": "Oops",
+    "errorGeneric": "An unexpected error occurred.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "home": "Home",
+    "retry": "再試行",
+    "close": "閉じる",
+    "menu": "メニュー",
+    "search": "検索",
+    "language": "言語",
+    "scrollToTop": "トップに戻る",
+    "skipToContent": "Skip to main content",
+    "comparison": {
+      "feature": "Feature"
+    }
+  },
+  "footer": {
+    "copyright": "© {year} OmniChat. All rights reserved.",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "newsletter": "ニュースレターを購読",
+    "newsletterPlaceholder": "メールアドレスを入力",
+    "newsletterCta": "購読",
+    "newsletterSuccess": "ご購読ありがとうございます！",
+    "newsletterError": "エラーが発生しました。もう一度お試しください。"
+  },
+  "breadcrumbs": {
+    "home": "ホーム"
+  },
+  "caseStudies": {
+    "title": "導入事例",
+    "subtitle": "OmniChat を活用したブランドの実績。",
+    "filterIndustry": "業界で絞り込み",
+    "filterChannel": "チャネルで絞り込み",
+    "allIndustries": "すべての業界",
+    "allChannels": "すべてのチャネル",
+    "readCaseStudy": "事例を読む"
+  },
+  "testimonials": {
+    "title": "お客様の声",
+    "subtitle": "OmniChat についてのお客様の評価。"
+  },
+  "blog": {
+    "title": "ブログ",
+    "subtitle": "OmniChat チームからのインサイト、ヒント、ニュース。",
+    "readArticle": "記事を読む",
+    "publishedOn": "{date} に公開"
+  },
+  "ebooksEvents": {
+    "title": "電子書籍・イベント",
+    "subtitle": "リソースのダウンロードと今後のイベントへの参加登録。",
+    "download": "ダウンロード",
+    "register": "登録"
+  },
+  "about": {
+    "title": "会社概要",
+    "subtitle": "OmniChat を支えるチーム。"
+  },
+  "partners": {
+    "title": "パートナープログラム",
+    "subtitle": "OmniChat パートナーエコシステムに参加。",
+    "applyCta": "今すぐ申し込む"
+  },
+  "media": {
+    "title": "メディアセンター",
+    "subtitle": "プレスリリース、メディアキット、ブランドアセット。"
+  },
+  "alternatives": {
+    "title": "OmniChat を比較",
+    "subtitle": "OmniChat が他のソリューションとどう違うかご確認ください。"
+  }
+}
